@@ -1,0 +1,104 @@
+{
+  "projectType": "api-service",
+  "projectName": "DonaSF API",
+  "projectDescription": "RESTful API for managing donations, donors, missionaries, and administrators in a donation tracking system",
+  "theme": "mint",
+  "primaryColor": "#4CAF50",
+  "lightColor": "#81C784",
+  "darkColor": "#2E7D32",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/architecture", "concepts/data-model", "concepts/error-handling"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/setup", "guides/configuration", "guides/deployment"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": ["api/authentication/jwt"]
+          },
+          {
+            "group": "Donations",
+            "pages": ["api/donations/create", "api/donations/view"]
+          },
+          {
+            "group": "Donors",
+            "pages": ["api/donors/create", "api/donors/view"]
+          },
+          {
+            "group": "Missionaries",
+            "pages": ["api/missionaries/create", "api/missionaries/view"]
+          },
+          {
+            "group": "Administrators",
+            "pages": ["api/administrators/create", "api/administrators/view"]
+          },
+          {
+            "group": "Donation Keys",
+            "pages": ["api/donation-keys/create", "api/donation-keys/view"]
+          },
+          {
+            "group": "Vouchers",
+            "pages": ["api/vouchers/create", "api/vouchers/view"]
+          },
+          {
+            "group": "Cash Delivery",
+            "pages": ["api/cash-delivery/create", "api/cash-delivery/view"]
+          },
+          {
+            "group": "States",
+            "pages": ["api/states/list"]
+          },
+          {
+            "group": "Editions",
+            "pages": ["api/editions/create", "api/editions/view"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Complete donation lifecycle management",
+    "Multi-role user system (Administrators, Missionaries, Donors)",
+    "JWT-based authentication and authorization",
+    "Donation tracking with unique codes",
+    "Cash delivery and receipt management",
+    "Email notifications via Twilio",
+    "Three-tier architecture with separation of concerns",
+    "SQL Server database with stored procedures"
+  ],
+  "publicApiSurface": [
+    "POST /Donacion/CrearDonacion",
+    "POST /Donacion/VerDonaciones",
+    "POST /Donantes/CrearDonante",
+    "POST /Donantes/VerDonante",
+    "POST /Misionero/CrearMisionero",
+    "GET /Misionero/VerMisionero",
+    "POST /Admin/CrearAdministrador",
+    "POST /Admin/VerAdministrador",
+    "POST /Claves/CrearClaveDonativo",
+    "POST /Claves/VerClaveDonativo",
+    "POST /Talones/CrearTalon",
+    "GET /Talones/VerTalon",
+    "POST /EntregaEfectivo/CrearEntregaEfectivo",
+    "GET /EntregaEfectivo/VerEntregaEfectivo",
+    "GET /Estado/VerEstados",
+    "POST /Ediciones/CrearEdicion",
+    "GET /Ediciones/VerEdicion"
+  ]
+}
