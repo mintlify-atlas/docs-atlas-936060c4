@@ -1,0 +1,75 @@
+---
+title: 'Create Donation'
+api: 'POST /Donacion/CrearDonacion'
+---
+
+Creates a new donation in the system. This endpoint accepts donation details and returns a confirmation result.
+
+## Request Body
+
+The request body should contain the following parameters:
+
+<ParamField body="idmisionero" type="integer" required>
+  The unique identifier of the missionary associated with this donation
+</ParamField>
+
+<ParamField body="idtalon" type="integer" required>
+  The unique identifier of the receipt (talon) for this donation
+</ParamField>
+
+<ParamField body="iddonante" type="integer" required>
+  The unique identifier of the donor making the donation
+</ParamField>
+
+<ParamField body="idclave" type="integer" required>
+  The donation key/code identifier
+</ParamField>
+
+<ParamField body="idestado" type="integer" required>
+  The status identifier for the donation
+</ParamField>
+
+<ParamField body="idestadoentrega" type="integer" required>
+  The delivery status identifier for the donation
+</ParamField>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A string containing the result of the donation creation operation
+</ResponseField>
+
+## Status Codes
+
+<ResponseField name="200" type="Success">
+  Returns the result string from the database operation
+</ResponseField>
+
+<ResponseField name="400" type="Bad Request">
+  Returns an error message if:
+  - There was an error during the creation process
+  - The donation was not inserted successfully
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.donasf.com/Donacion/CrearDonacion \
+  -H "Content-Type: application/json" \
+  -d '{
+    "idmisionero": 1,
+    "idtalon": 100,
+    "iddonante": 50,
+    "idclave": 5,
+    "idestado": 1,
+    "idestadoentrega": 1
+  }'
+```
+
+```json Response
+"Donación creada exitosamente"
+```
+
+</CodeGroup>

@@ -1,0 +1,248 @@
+---
+title: 'Development Environment Setup'
+description: 'Set up your local development environment for the DonaSF API'
+icon: 'wrench'
+---
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed on your development machine:
+
+### Required Software
+
+<CardGroup cols={2}>
+  <Card title=".NET 10.0 SDK" icon="code">
+    Download and install the latest .NET 10.0 SDK from the official Microsoft website
+  </Card>
+  <Card title="SQL Server" icon="database">
+    SQL Server 2019 or later (Express Edition is sufficient for development)
+  </Card>
+  <Card title="IDE" icon="laptop-code">
+    Visual Studio 2022 (recommended) or Visual Studio Code with C# extension
+  </Card>
+  <Card title="Git" icon="code-branch">
+    Git for version control
+  </Card>
+</CardGroup>
+
+### Verify Installation
+
+Verify that .NET 10.0 is installed correctly:
+
+```bash
+dotnet --version
+```
+
+You should see version 10.0.x or later.
+
+## Getting Started
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the DonaSF backend repository to your local machine:
+
+    ```bash
+    git clone <repository-url>
+    cd DonaSF-Back
+    ```
+  </Step>
+
+  <Step title="Configure Database Connection">
+    Create a `Conf.txt` file in the `ServiciosConsolaCentralizada` directory with your SQL Server connection details:
+
+    ```text
+    SERVER_NAME\INSTANCE:DATABASE_NAME:USERNAME:PASSWORD
+    ```
+
+    Example:
+    ```text
+    localhost\SQLEXPRESS:WSDonaciones:sa:YourPassword123
+    ```
+
+    <Note>
+      The format is: `Server:Database:User:Password` separated by colons
+    </Note>
+  </Step>
+
+  <Step title="Create the Database">
+    Run the database creation script to set up the required tables and stored procedures:
+
+    **For Package Management Database:**
+    ```sql
+    sqlcmd -S SERVER_NAME\INSTANCE -U USERNAME -P PASSWORD -i ServiciosConsolaCentralizada/Database/Script/BDPaqueteria.sql
+    ```
+
+    **For Donations Database:**
+    ```sql
+    sqlcmd -S SERVER_NAME\INSTANCE -U USERNAME -P PASSWORD -i ServiciosConsolaCentralizada/Database/ScriptDonaciones/Donaciones.sql
+    ```
+
+    Alternatively, you can open these SQL files in SQL Server Management Studio (SSMS) and execute them manually.
+
+    <Info>
+      The scripts will create databases named `WSPaqueteria` and `WSDonaciones` with all necessary tables, stored procedures, and initial data
+    </Info>
+  </Step>
+
+  <Step title="Restore NuGet Packages">
+    Navigate to the solution directory and restore all dependencies:
+
+    ```bash
+    dotnet restore PaqueteriaWS.sln
+    ```
+
+    This will install the following key packages:
+    - Microsoft.AspNetCore.Authentication.JwtBearer (10.0.0)
+    - Microsoft.Data.SqlClient (6.1.3)
+    - Newtonsoft.Json (13.0.4)
+    - Swashbuckle.AspNetCore (10.0.1)
+    - Twilio (7.13.7)
+  </Step>
+
+  <Step title="Build the Solution">
+    Build the entire solution to ensure all projects compile correctly:
+
+    ```bash
+    dotnet build PaqueteriaWS.sln
+    ```
+
+    The solution contains four projects:
+    - **ServiciosConsolaCentralizada**: Main API project
+    - **BussinesRuls**: Business logic layer
+    - **DataManagment**: Data access layer
+    - **Objects**: Shared objects and constants
+  </Step>
+
+  <Step title="Configure Application Settings">
+    Update the `appsettings.json` file in the `ServiciosConsolaCentralizada` directory with your configuration:
+
+    ```json
+    {
+      "Jwt": {
+        "Key": "your-secure-key-min-32-characters-long",
+        "Expires": 3600
+      },
+      "CorreosElectronicos": {
+        "Correo1": "[email protected]",
+        "Correo2": "[email protected]",
+        "Correo3": "[email protected]"
+      }
+    }
+    ```
+
+    See the [Configuration Guide](/guides/configuration) for detailed information about each setting.
+  </Step>
+
+  <Step title="Run the Application">
+    Start the development server:
+
+    ```bash
+    cd ServiciosConsolaCentralizada
+    dotnet run
+    ```
+
+    In development mode, the API will:
+    - Detect your local IP address
+    - Start on `http://YOUR_IP:5005`
+    - Automatically open Swagger UI in your default browser
+
+    <Check>
+      You should see the Swagger documentation interface at `http://YOUR_IP:5005/swagger`
+    </Check>
+  </Step>
+</Steps>
+
+## Project Structure
+
+Understanding the solution architecture:
+
+```
+DonaSF-Back/
+├── ServiciosConsolaCentralizada/    # Main API project
+│   ├── Controllers/                  # API endpoints
+│   ├── Database/                     # SQL scripts
+│   │   ├── Script/                  # Database creation scripts
+│   │   ├── ScriptDonaciones/        # Donation-specific scripts
+│   │   └── Stored Procedures/       # Stored procedures
+│   ├── Program.cs                    # Application entry point
+│   ├── appsettings.json             # Configuration
+│   └── Conf.txt                     # Database connection file
+├── BussinesRuls/                    # Business logic
+├── DataManagment/                   # Data access layer
+├── Objects/                         # Domain objects
+└── PaqueteriaWS.sln                # Solution file
+```
+
+## Running with Visual Studio
+
+If you're using Visual Studio 2022:
+
+1. Open `PaqueteriaWS.sln`
+2. Set `ServiciosConsolaCentralizada` as the startup project (right-click → Set as Startup Project)
+3. Ensure `Conf.txt` exists with your database connection
+4. Press F5 to run with debugging or Ctrl+F5 to run without debugging
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Database Connection Errors">
+    If you see connection errors:
+    
+    - Verify `Conf.txt` format is correct: `Server:Database:User:Password`
+    - Ensure SQL Server is running and accessible
+    - Check that the database name matches the one in `Conf.txt`
+    - Verify SQL Server authentication is enabled (if using SQL Server auth)
+    - Confirm the TrustServerCertificate setting is properly configured
+  </Accordion>
+
+  <Accordion title="Port Already in Use">
+    If port 5005 is already in use:
+    
+    - Modify the port in `Program.cs` (line 42)
+    - Or kill the process using the port:
+    
+    ```bash
+    # On Windows
+    netstat -ano | findstr :5005
+    taskkill /PID <process_id> /F
+    
+    # On Linux/Mac
+    lsof -ti:5005 | xargs kill -9
+    ```
+  </Accordion>
+
+  <Accordion title="JWT Authentication Issues">
+    If authentication fails:
+    
+    - Ensure the JWT Key in `appsettings.json` is at least 32 characters
+    - Verify the token hasn't expired (default is 3600 seconds = 1 hour)
+    - Check that the Authorization header includes "Bearer " prefix
+  </Accordion>
+
+  <Accordion title="Missing Dependencies">
+    If you encounter missing package errors:
+    
+    ```bash
+    dotnet clean
+    dotnet restore --force
+    dotnet build
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/guides/configuration">
+    Learn about configuring JWT, database, and email settings
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/authentication/jwt">
+    Explore available endpoints and authentication
+  </Card>
+  <Card title="Deployment" icon="rocket" href="/guides/deployment">
+    Deploy your API to production
+  </Card>
+  <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+    Understand the system architecture
+  </Card>
+</CardGroup>

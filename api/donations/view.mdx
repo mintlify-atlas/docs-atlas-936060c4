@@ -1,0 +1,101 @@
+---
+title: 'View Donation'
+api: 'POST /Donacion/VerDonaciones'
+---
+
+Retrieves donation information by identifier. This endpoint accepts an identifier as a query parameter and returns detailed donation data if found.
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier to search for the donation. This parameter is required and cannot be empty.
+</ParamField>
+
+## Response
+
+When a donation is found, the endpoint returns the following fields:
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the donation was found successfully
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="idmisionero" type="integer">
+  The unique identifier of the missionary associated with the donation
+</ResponseField>
+
+<ResponseField name="idtalon" type="integer">
+  The unique identifier of the receipt (talon) for the donation
+</ResponseField>
+
+<ResponseField name="iddonante" type="integer">
+  The unique identifier of the donor who made the donation
+</ResponseField>
+
+<ResponseField name="idclave" type="integer">
+  The donation key/code identifier
+</ResponseField>
+
+<ResponseField name="idestado" type="integer">
+  The status identifier for the donation
+</ResponseField>
+
+<ResponseField name="idestadoentrega" type="integer">
+  The delivery status identifier for the donation
+</ResponseField>
+
+## Status Codes
+
+<ResponseField name="200" type="Success">
+  Returns the donation object with all related information
+</ResponseField>
+
+<ResponseField name="400" type="Bad Request">
+  Returns an error message if:
+  - The identifier parameter is not provided or is empty
+  - No response was obtained from the server
+  - An error occurred during the search process
+</ResponseField>
+
+<ResponseField name="404" type="Not Found">
+  Returns a not found response if:
+  - No data was found for the provided identifier
+  - The donation search returned no results
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.donasf.com/Donacion/VerDonaciones?identificador=ABC123" \
+  -H "Content-Type: application/json"
+```
+
+```json Success Response (200)
+{
+  "Resultado": true,
+  "Mensaje": "Donación encontrada exitosamente",
+  "idmisionero": 1,
+  "idtalon": 100,
+  "iddonante": 50,
+  "idclave": 5,
+  "idestado": 1,
+  "idestadoentrega": 1
+}
+```
+
+```json Not Found Response (404)
+{
+  "mensaje": "No se encontró la donación con el identificador proporcionado"
+}
+```
+
+```json Error Response (400)
+"Error: Proporcione datos al Identificador"
+```
+
+</CodeGroup>

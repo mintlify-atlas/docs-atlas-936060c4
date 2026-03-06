@@ -1,0 +1,113 @@
+---
+title: 'View Voucher'
+description: 'Retrieve voucher (talon) information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Talones/VerTalones?identificador={identificador}
+```
+</CodeGroup>
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the voucher to retrieve
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```http Example Request
+POST /Talones/VerTalones?identificador=talon123
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the voucher was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="idclave" type="integer">
+  The ID of the donation key associated with the voucher
+</ResponseField>
+
+<ResponseField name="idestado" type="integer">
+  The state ID (always returns 1)
+</ResponseField>
+
+<ResponseField name="idmisionero" type="integer">
+  The ID of the missionary associated with the voucher
+</ResponseField>
+
+<ResponseField name="idedicion" type="integer">
+  The ID of the edition associated with the voucher
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "Resultado": true,
+  "Mensaje": "Talón encontrado",
+  "idclave": 1,
+  "idestado": 1,
+  "idmisionero": 10,
+  "idedicion": 2
+}
+```
+
+```json 400 - Bad Request (Missing Identifier)
+{
+  "error": "Proporcione datos al identificador"
+}
+```
+
+```json 400 - Bad Request (Service Error)
+{
+  "error": "No se obtuvo respuesta del servidor"
+}
+```
+
+```json 400 - Bad Request (Error Message)
+{
+  "error": "Error:[error message]"
+}
+```
+
+```json 404 - Not Found (No Data)
+{
+  "error": "No se encontraron datos"
+}
+```
+
+```json 404 - Not Found (Voucher Not Found)
+{
+  "mensaje": "Talón no encontrado"
+}
+```
+
+```json 400 - Bad Request (Exception)
+{
+  "error": "Error al buscar el talon: [exception message]"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Voucher found and returned successfully
+- `400 Bad Request` - Invalid request, missing identifier, or service error
+- `404 Not Found` - Voucher not found or no data available
+
+## Source Reference
+
+Controller: `TalonesController.cs:45-98`

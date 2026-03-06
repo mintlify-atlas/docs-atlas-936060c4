@@ -1,0 +1,97 @@
+---
+title: "Introduction"
+description: "Welcome to the DonaSF API documentation - a comprehensive donation management system"
+---
+
+## Welcome to DonaSF API
+
+DonaSF is a RESTful API built with ASP.NET Core for managing donations, donors, missionaries, and administrators in a donation tracking system. This documentation will guide you through setting up, configuring, and integrating with the API.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running with DonaSF API in minutes
+  </Card>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Learn how to authenticate your API requests
+  </Card>
+  <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+    Understand the system architecture and design
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/authentication/jwt">
+    Explore the complete API endpoint documentation
+  </Card>
+</CardGroup>
+
+## Key Features
+
+DonaSF API provides a complete solution for donation management with the following capabilities:
+
+<CardGroup cols={2}>
+  <Card title="Donation Management" icon="hand-holding-heart">
+    Complete donation lifecycle tracking with unique codes and status monitoring
+  </Card>
+  <Card title="Multi-Role System" icon="users">
+    Support for administrators, missionaries, and donors with role-based access
+  </Card>
+  <Card title="JWT Authentication" icon="shield-halved">
+    Secure authentication and authorization using JSON Web Tokens
+  </Card>
+  <Card title="Receipt Tracking" icon="receipt">
+    Comprehensive voucher and cash delivery management
+  </Card>
+  <Card title="Email Notifications" icon="envelope">
+    Automated email notifications via Twilio integration
+  </Card>
+  <Card title="SQL Server Backend" icon="database">
+    Robust data persistence with stored procedures and optimized queries
+  </Card>
+</CardGroup>
+
+## Architecture Overview
+
+DonaSF follows a three-tier architecture pattern:
+
+- **Presentation Layer** - ASP.NET Core Web API controllers handling HTTP requests
+- **Business Logic Layer** - Business rules and domain logic implementation
+- **Data Access Layer** - SQL Server database interactions with stored procedures
+
+<Note>
+The API is built on .NET 10.0 and uses Microsoft SQL Server for data persistence.
+</Note>
+
+## API Endpoints
+
+The API provides endpoints organized by resource type:
+
+- **Donations** - Create and view donations
+- **Donors** - Manage donor information
+- **Missionaries** - Handle missionary records
+- **Administrators** - Administer system users
+- **Donation Keys** - Manage donation tracking codes
+- **Vouchers** - Track donation receipts
+- **Cash Delivery** - Monitor cash donation deliveries
+- **States** - Access system state data
+- **Editions** - Manage donation campaigns or editions
+
+## Getting Started
+
+Ready to start using DonaSF API? Here's what you need to do:
+
+<Steps>
+  <Step title="Set up your environment">
+    Install .NET 10.0 SDK and SQL Server. Follow our [setup guide](/guides/setup) for detailed instructions.
+  </Step>
+  <Step title="Configure the application">
+    Set up your database connection, JWT secrets, and email configuration. See the [configuration guide](/guides/configuration).
+  </Step>
+  <Step title="Authenticate">
+    Obtain a JWT token to authenticate your API requests. Learn more in the [authentication guide](/authentication).
+  </Step>
+  <Step title="Make your first API call">
+    Try creating a donation or querying donor information using our API endpoints.
+  </Step>
+</Steps>
+
+<Card title="Continue with Quick Start" icon="arrow-right" href="/quickstart">
+  Follow our quickstart guide to make your first API call
+</Card>

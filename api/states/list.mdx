@@ -1,0 +1,103 @@
+---
+title: 'View State'
+description: 'Retrieve voucher state information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+GET /Estado/VerEstado?identificador={identificador}
+```
+</CodeGroup>
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the state to retrieve
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```http Example Request
+GET /Estado/VerEstado?identificador=estado1
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the state was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="idestado" type="integer">
+  The ID of the state
+</ResponseField>
+
+<ResponseField name="descripcion" type="string">
+  The description of the state
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "Resultado": true,
+  "Mensaje": "Estado encontrado",
+  "idestado": 1,
+  "descripcion": "Pendiente"
+}
+```
+
+```json 400 - Bad Request (Missing Identifier)
+{
+  "error": "Proporcione datos del estado de talon"
+}
+```
+
+```json 400 - Bad Request (Service Error)
+{
+  "error": "No se obtuvo respuesta del servicio"
+}
+```
+
+```json 400 - Bad Request (Error Message)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 404 - Not Found (No Data)
+{
+  "error": "No se encontraron datos"
+}
+```
+
+```json 404 - Not Found (State Not Found)
+{
+  "mensaje": "Estado no encontrado"
+}
+```
+
+```json 400 - Bad Request (Exception)
+{
+  "error": "Error al buscar el producto: [exception message]"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - State found and returned successfully
+- `400 Bad Request` - Invalid request, missing identifier, or service error
+- `404 Not Found` - State not found or no data available
+
+## Source Reference
+
+Controller: `EstadoController.cs:31-81`

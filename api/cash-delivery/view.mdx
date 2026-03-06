@@ -1,0 +1,118 @@
+---
+title: 'View Cash Delivery'
+description: 'Retrieve cash delivery information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /VerEntregaEfectivo?identificador={identificador}
+```
+</CodeGroup>
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the cash delivery to retrieve
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```http Example Request
+POST /VerEntregaEfectivo?identificador=entrega123
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the cash delivery was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="iddonacion" type="integer">
+  The ID of the donation
+</ResponseField>
+
+<ResponseField name="idedicion" type="integer">
+  The ID of the edition
+</ResponseField>
+
+<ResponseField name="idtalon" type="integer">
+  The ID of the voucher (talon)
+</ResponseField>
+
+<ResponseField name="idmisionero" type="integer">
+  The ID of the missionary
+</ResponseField>
+
+<ResponseField name="idestadoentrega" type="integer">
+  The ID of the delivery state
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "Resultado": true,
+  "Mensaje": "Entrega de efectivo encontrada",
+  "iddonacion": 5,
+  "idedicion": 2,
+  "idtalon": 123,
+  "idmisionero": 10,
+  "idestadoentrega": 1
+}
+```
+
+```json 400 - Bad Request (Missing Identifier)
+{
+  "error": "Proporcione datos al identificador"
+}
+```
+
+```json 400 - Bad Request (Service Error)
+{
+  "error": "No se obtuvo respuesta del servicio"
+}
+```
+
+```json 400 - Bad Request (Error Message)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 404 - Not Found (No Data)
+{
+  "error": "No se encontraron datos"
+}
+```
+
+```json 404 - Not Found (Delivery Not Found)
+{
+  "mensaje": "Entrega de efectivo no encontrada"
+}
+```
+
+```json 400 - Bad Request (Exception)
+{
+  "error": "Error al buscar la entrega : [exception message]"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Cash delivery found and returned successfully
+- `400 Bad Request` - Invalid request, missing identifier, or service error
+- `404 Not Found` - Cash delivery not found or no data available
+
+## Source Reference
+
+Controller: `EntregaEfectivoController.cs:28-83`

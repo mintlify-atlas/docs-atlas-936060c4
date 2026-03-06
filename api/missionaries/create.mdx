@@ -1,0 +1,75 @@
+---
+title: 'Create Missionary'
+api: 'POST /Misionero/CrearMisionero'
+---
+
+Creates a new missionary in the DonaSF system.
+
+## Request Body
+
+<ParamField body="nombre" type="string" required>
+  The name of the missionary
+</ParamField>
+
+<ParamField body="correo" type="string" required>
+  The email address of the missionary
+</ParamField>
+
+<ParamField body="telefono" type="string" required>
+  The phone number of the missionary
+</ParamField>
+
+<ParamField body="idadmin" type="integer" required>
+  The ID of the administrator associated with this missionary
+</ParamField>
+
+## Request Example
+
+```json
+{
+  "nombre": "Juan Perez",
+  "correo": "juan.perez@example.com",
+  "telefono": "+1234567890",
+  "idadmin": 1
+}
+```
+
+## Response
+
+<ResponseField name="resultados" type="string">
+  A confirmation message or identifier for the created missionary
+</ResponseField>
+
+### Success Response
+
+<ResponseExample>
+```json
+"Missionary created successfully"
+```
+</ResponseExample>
+
+## Status Codes
+
+<ResponseField name="200" type="Success">
+  Missionary was created successfully
+</ResponseField>
+
+<ResponseField name="400" type="Error">
+  Bad request - returned in the following cases:
+  - Error occurred during missionary creation
+  - No missionary was inserted (database operation failed)
+</ResponseField>
+
+## Error Responses
+
+<ResponseExample>
+```json
+"Error: [error message]"
+```
+</ResponseExample>
+
+<ResponseExample>
+```json
+"No se inserto el Misionero de prueba"
+```
+</ResponseExample>

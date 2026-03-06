@@ -1,0 +1,69 @@
+---
+title: 'Create Donation Key'
+description: 'Create a new donation key in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Claves/CrearClaveDonativo
+Content-Type: application/json
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="codigo" type="string" required>
+  The code for the donation key
+</ParamField>
+
+<ParamField body="cantidad" type="decimal" required>
+  The amount associated with the donation key
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```json Example Request
+{
+  "codigo": "X",
+  "cantidad": 10.00
+}
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A confirmation message indicating the donation key was created successfully
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Clave de donativo creada exitosamente"
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Bad Request (No Generation)
+{
+  "error": "No se generó la clave"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Donation key created successfully
+- `400 Bad Request` - Invalid request data or creation failed
+
+## Source Reference
+
+Controller: `ClavesController.cs:29-42`

@@ -1,0 +1,74 @@
+---
+title: 'Create Administrator'
+description: 'Create a new administrator in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Admin/CrearAdministrador
+Content-Type: application/json
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="nombre" type="string" required>
+  The name of the administrator
+</ParamField>
+
+<ParamField body="correo" type="string" required>
+  The email address of the administrator
+</ParamField>
+
+<ParamField body="telefono" type="string" required>
+  The phone number of the administrator
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```json Example Request
+{
+  "nombre": "Juan Pérez",
+  "correo": "juan.perez@example.com",
+  "telefono": "5551234567"
+}
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A confirmation message indicating the administrator was created successfully
+</ResponseField>
+
+## Response Example
+
+<CodeGroup>
+```json 200 - Success
+"Administrador creado exitosamente"
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Bad Request (No Insert)
+{
+  "error": "No se inserto el administrador de prueba"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Administrator created successfully
+- `400 Bad Request` - Invalid request data or insertion failed
+
+## Source Reference
+
+Controller: `AdminController.cs:13-26`

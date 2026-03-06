@@ -1,0 +1,107 @@
+---
+title: 'View Donor'
+api: 'GET /Donantes/VerDonante'
+description: 'Retrieve donor information by identifier'
+---
+
+## Overview
+
+This endpoint retrieves detailed information about a donor using their unique identifier.
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the donor to retrieve
+</ParamField>
+
+## Response
+
+When a donor is found, the response includes:
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the donor was found (true) or not (false)
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="nombredonante" type="string">
+  The full name of the donor
+</ResponseField>
+
+<ResponseField name="domicilio" type="string">
+  The address/domicile of the donor
+</ResponseField>
+
+## Status Codes
+
+<ResponseField name="200" type="OK">
+  Donor found successfully. Returns donor information including name and address.
+</ResponseField>
+
+<ResponseField name="400" type="Bad Request">
+  Request failed due to:
+  - Missing or empty `identificador` parameter
+  - Server connection error
+  - Database error during query
+</ResponseField>
+
+<ResponseField name="404" type="Not Found">
+  Donor not found. The identifier provided does not match any existing donor.
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.donasf.com/Donantes/VerDonante?identificador=12345" \
+  -H "Content-Type: application/json"
+```
+
+```bash cURL (Alternative)
+curl "https://api.donasf.com/Donantes/VerDonante?identificador=12345"
+```
+
+</CodeGroup>
+
+## Example Response
+
+<CodeGroup>
+
+```json 200 OK - Donor Found
+{
+  "Resultado": true,
+  "Mensaje": "Donante encontrado exitosamente",
+  "nombredonante": "Juan Pérez García",
+  "domicilio": "Calle Principal 123, Ciudad de México"
+}
+```
+
+```json 404 Not Found
+{
+  "mensaje": "Donante no encontrado con el identificador proporcionado"
+}
+```
+
+```json 400 Bad Request (Missing Parameter)
+"Proporcione Datos al identificador"
+```
+
+```json 400 Bad Request (Server Error)
+"No se obtuvo respuesta del servidor"
+```
+
+```json 400 Bad Request (Exception)
+"Error al buscar el donante: Connection timeout"
+```
+
+</CodeGroup>
+
+## Notes
+
+- The `identificador` query parameter is required and cannot be empty
+- If no donor is found, a 404 status is returned with a message
+- The endpoint includes error handling for various failure scenarios
+- When a donor is not found, the response includes a `Resultado: false` flag

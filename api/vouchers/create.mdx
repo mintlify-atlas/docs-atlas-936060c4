@@ -1,0 +1,89 @@
+---
+title: 'Create Voucher'
+description: 'Create a new voucher (talon) in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Talones/CrearTalones
+Content-Type: application/json
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="idclave" type="integer" required>
+  The ID of the donation key associated with the voucher
+</ParamField>
+
+<ParamField body="cantidad" type="integer" required>
+  The quantity for the voucher
+</ParamField>
+
+<ParamField body="idestado" type="integer" required>
+  The state ID of the voucher
+</ParamField>
+
+<ParamField body="idmisionero" type="integer" required>
+  The ID of the missionary associated with the voucher
+</ParamField>
+
+<ParamField body="idedicion" type="integer" required>
+  The ID of the edition associated with the voucher
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```json Example Request
+{
+  "idclave": 1,
+  "cantidad": 5,
+  "idestado": 1,
+  "idmisionero": 10,
+  "idedicion": 2
+}
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="array">
+  An array of objects containing the created voucher information
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+[
+  {
+    "resultados": "Talón creado exitosamente",
+    "idtalon": 123
+  }
+]
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "[error message]"
+}
+```
+
+```json 400 - Bad Request (No Insert)
+{
+  "error": "No se insertó el talón de prueba"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Voucher created successfully
+- `400 Bad Request` - Invalid request data or creation failed
+
+## Source Reference
+
+Controller: `TalonesController.cs:16-41`

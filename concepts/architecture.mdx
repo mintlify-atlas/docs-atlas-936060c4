@@ -1,0 +1,273 @@
+---
+title: 'System Architecture'
+description: 'Overview of the DonaSF API three-tier architecture and technology stack'
+---
+
+## Overview
+
+The DonaSF API is built using a classic three-tier architecture pattern that separates concerns across presentation, business logic, and data access layers. This design promotes maintainability, testability, and scalability.
+
+## Architecture Layers
+
+<CardGroup cols={3}>
+  <Card title="API Layer" icon="server">
+    **ServiciosConsolaCentralizada**
+    
+    RESTful API controllers handling HTTP requests and responses. Built with ASP.NET Core 10.0.
+  </Card>
+  
+  <Card title="Business Logic" icon="gear">
+    **BussinesRuls**
+    
+    Business rules, validation, and orchestration logic. Mediates between API and data layers.
+  </Card>
+  
+  <Card title="Data Access" icon="database">
+    **DataManagment**
+    
+    Database operations, stored procedures, and SQL Server communication.
+  </Card>
+</CardGroup>
+
+<Card title="Models" icon="cube">
+  **Objects**
+  
+  Shared data models (DTOs) and JSON objects used across all layers.
+</Card>
+
+## Layer Responsibilities
+
+### 1. ServiciosConsolaCentralizada (API Layer)
+
+The presentation layer exposes RESTful endpoints for client applications.
+
+**Responsibilities:**
+- HTTP request/response handling
+- Input validation and parameter binding
+- Authentication and authorization (JWT)
+- Status code management
+- Error formatting for clients
+
+**Key Components:**
+- Controllers: `AdminController`, `MisioneroController`, `DonacionController`, `TalonesController`, etc.
+- Middleware: JWT Bearer authentication
+- Static file serving
+- Swagger/OpenAPI documentation
+
+**Example Controller Pattern:**
+```csharp
+[ApiController]
+[Route("[controller]")]
+public class DonacionController : Controller
+{
+    [HttpPost("CrearDonacion")]
+    public IActionResult CrearDonacion(JSONDonacionL jSONDonacionL)
+    {
+        var resultados = new BDonacion().CrearDonacion(jSONDonacionL);
+        if (!string.IsNullOrEmpty(resultados.error))
+            return BadRequest($"Error {resultados.error}");
+        // Process results...
+    }
+}
+```
+
+### 2. BussinesRuls (Business Logic Layer)
+
+The business logic layer encapsulates domain rules and orchestrates data operations.
+
+**Responsibilities:**
+- Business rule enforcement
+- Transaction coordination
+- Data validation
+- Exception handling and error propagation
+- Cross-cutting concerns (logging, caching)
+
+**Key Classes:**
+- `BDonacion` - Donation business logic
+- `BMisionero` - Missionary management
+- `BAdministrador` - Administrator operations
+- `BTalon` - Receipt (talon) processing
+- `BClaveDonativo` - Donation key management
+
+**Communication Pattern:**
+```csharp
+public class BDonacion
+{
+    public InfoCompartidaCapas CrearDonacion(JSONDonacionL jSONDonacionL)
+    {
+        InfoCompartidaCapas info = new InfoCompartidaCapas();
+        try
+        {
+            IDMDonacion consulta = new CDMDonacion(new DMDonacion());
+            DataTable tabla = consulta.CrearDonacion(jSONDonacionL);
+            info.informacion = tabla;
+            info.error = null;
+        }
+        catch (Exception ex)
+        {
+            info.informacion = null;
+            info.error = ex.Message;
+        }
+        return info;
+    }
+}
+```
+
+### 3. DataManagment (Data Access Layer)
+
+The data access layer handles all database interactions.
+
+**Responsibilities:**
+- SQL Server connection management
+- Stored procedure execution
+- Query construction and execution
+- Data mapping (DataTable to objects)
+- Transaction management
+- Connection pooling
+
+**Key Components:**
+- `ConsultasSqlServer` - SQL Server query execution
+- `DMDonacion` - Donation data operations
+- `DMMisionero` - Missionary data access
+- Domain-specific data managers in `DMDonaciones/` subdirectory
+
+### 4. Objects (Shared Models)
+
+The models layer contains data transfer objects (DTOs) shared across all layers.
+
+**Responsibilities:**
+- Data structure definitions
+- JSON serialization contracts
+- Configuration objects
+- Communication contracts between layers
+
+**Key Objects:**
+- `JSONDonacionL` - Donation creation DTO
+- `JSONMisioneroL` - Missionary creation DTO
+- `JSONAdministradorL` - Administrator DTO
+- `InfoCompartidaCapas` - Inter-layer communication wrapper
+- `TokenJwt` - JWT token structure
+
+## Technology Stack
+
+<CardGroup cols={2}>
+  <Card title=".NET 10" icon="code">
+    Latest .NET framework with minimal APIs and improved performance
+  </Card>
+  
+  <Card title="SQL Server" icon="database">
+    Enterprise database (`WSDonaciones`) with stored procedures
+  </Card>
+  
+  <Card title="JWT Authentication" icon="lock">
+    Stateless authentication using JSON Web Tokens with bearer scheme
+  </Card>
+  
+  <Card title="Twilio" icon="message">
+    SMS and communication services integration
+  </Card>
+</CardGroup>
+
+### Core NuGet Packages
+
+```xml
+<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+<PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
+<PackageReference Include="Twilio" Version="7.13.7" />
+```
+
+## Request Flow
+
+Typical request flow through the architecture:
+
+```mermaid
+sequenceDiagram
+    Client->>+API Controller: HTTP Request
+    API Controller->>API Controller: Validate input
+    API Controller->>+Business Layer: Call business method
+    Business Layer->>Business Layer: Apply business rules
+    Business Layer->>+Data Layer: Execute data operation
+    Data Layer->>+SQL Server: Execute stored procedure
+    SQL Server-->>-Data Layer: DataTable result
+    Data Layer-->>-Business Layer: InfoCompartidaCapas
+    Business Layer-->>-API Controller: InfoCompartidaCapas
+    API Controller->>API Controller: Format response
+    API Controller-->>-Client: HTTP Response (JSON)
+```
+
+## Configuration
+
+### JWT Configuration
+
+Authentication is configured in `Program.cs`:
+
+```csharp
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+        };
+    });
+```
+
+### Database Connection
+
+Connection strings are managed through:
+- `appsettings.json` - Configuration files
+- `Conecciones.cs` - Connection string provider
+- `ConsultasSqlServer.cs` - Connection management with `TrustServerCertificate=true`
+
+## Design Patterns
+
+### Repository Pattern
+Data access is abstracted through interfaces like `IDMDonacion`, allowing for testability and flexibility.
+
+### Dependency Injection
+Services are registered in `Program.cs` and injected into controllers:
+```csharp
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<CorreosElectronicos>(
+    builder.Configuration.GetSection("CorreosElectronicos"));
+```
+
+### Factory Pattern
+Business logic classes instantiate data managers:
+```csharp
+IDMDonacion consulta = new CDMDonacion(new DMDonacion());
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Separation of Concerns">
+    Each layer has a single, well-defined responsibility. Controllers don't access the database directly; business logic doesn't handle HTTP concerns.
+  </Accordion>
+  
+  <Accordion title="Error Handling">
+    Errors are caught at each layer and propagated upward through the `InfoCompartidaCapas.error` property, allowing for appropriate handling at the API level.
+  </Accordion>
+  
+  <Accordion title="Transaction Management">
+    Database transactions are managed in the data layer, with optional transaction support through `usaTransaccionSiAplica` parameters.
+  </Accordion>
+  
+  <Accordion title="Security">
+    JWT authentication is enforced at the API layer, with secure connection strings and parameterized queries to prevent SQL injection.
+  </Accordion>
+</AccordionGroup>
+
+## Related Documentation
+
+- [Data Model](/concepts/data-model) - Database schema and entity relationships
+- [Error Handling](/concepts/error-handling) - Error response patterns and status codes
+- [Authentication](/authentication) - JWT token generation and validation

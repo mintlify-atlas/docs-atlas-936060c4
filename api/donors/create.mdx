@@ -1,0 +1,86 @@
+---
+title: 'Create Donor'
+api: 'POST /Donantes/CrearDonante'
+description: 'Create a new donor in the DonaSF system'
+---
+
+## Overview
+
+This endpoint creates a new donor record in the system with their name and address information.
+
+## Request Body
+
+The request body should be a JSON object with the following fields:
+
+<ParamField body="nombredonante" type="string" required>
+  The full name of the donor
+</ParamField>
+
+<ParamField body="domicilio" type="string" required>
+  The address/domicile of the donor
+</ParamField>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A success message indicating the donor was created, typically containing the donor ID or confirmation details
+</ResponseField>
+
+## Status Codes
+
+<ResponseField name="200" type="OK">
+  Donor successfully created. Returns the result string with donor information.
+</ResponseField>
+
+<ResponseField name="400" type="Bad Request">
+  Request failed due to:
+  - Missing or invalid donor data
+  - Database error during creation
+  - Donor could not be inserted
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.donasf.com/Donantes/CrearDonante" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombredonante": "Juan Pérez García",
+    "domicilio": "Calle Principal 123, Ciudad de México"
+  }'
+```
+
+```json Request Body
+{
+  "nombredonante": "Juan Pérez García",
+  "domicilio": "Calle Principal 123, Ciudad de México"
+}
+```
+
+</CodeGroup>
+
+## Example Response
+
+<CodeGroup>
+
+```json 200 OK
+"Donante creado exitosamente con ID: 12345"
+```
+
+```json 400 Bad Request
+"Error: No se insetó el donante de prueba"
+```
+
+```json 400 Bad Request (Database Error)
+"Error: Database connection failed"
+```
+
+</CodeGroup>
+
+## Notes
+
+- Both `nombredonante` and `domicilio` fields are required
+- The response returns a string message with the creation result
+- If the donor cannot be inserted, a 400 error is returned with details

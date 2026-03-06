@@ -1,0 +1,402 @@
+---
+title: 'Application Configuration'
+description: 'Configure JWT authentication, database connections, and email settings'
+icon: 'gear'
+---
+
+## Configuration Overview
+
+The DonaSF API uses multiple configuration sources to manage application settings:
+
+- **appsettings.json**: Main configuration file for JWT and email settings
+- **Conf.txt**: Database connection string in custom format
+- **Environment variables**: Override settings for different environments
+
+## Database Configuration
+
+### Connection String Format
+
+The application uses a custom connection string format stored in `Conf.txt`:
+
+```text
+SERVER_NAME\INSTANCE:DATABASE_NAME:USERNAME:PASSWORD
+```
+
+### Configuration Details
+
+<AccordionGroup>
+  <Accordion title="Connection File Location" icon="folder">
+    The `Conf.txt` file must be located in the same directory as the application executable:
+
+    **Development:**
+    ```
+    ServiciosConsolaCentralizada/Conf.txt
+    ```
+
+    **Production:**
+    ```
+    /path/to/published/app/Conf.txt
+    ```
+
+    <Warning>
+      The `Conf.txt` file is automatically copied to the output directory during build
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Connection String Examples" icon="database">
+    **SQL Server with Named Instance:**
+    ```text
+    MYSERVER\SQLEXPRESS:WSDonaciones:sa:SecurePassword123
+    ```
+
+    **SQL Server Default Instance:**
+    ```text
+    MYSERVER:WSDonaciones:sqluser:P@ssw0rd!
+    ```
+
+    **Localhost Development:**
+    ```text
+    localhost\SQLEXPRESS01:WSDonaciones:sa:Usuario1
+    ```
+
+    **Azure SQL Database:**
+    ```text
+    myserver.database.windows.net:WSDonaciones:[email protected]:ComplexPassword123!
+    ```
+  </Accordion>
+
+  <Accordion title="Connection Security" icon="shield">
+    The application automatically appends `TrustServerCertificate=true` to all connections:
+
+    ```csharp
+    // Actual connection string used
+    Server=MYSERVER\INSTANCE;Database=WSDonaciones;UID=user;PWD=pass;TrustServerCertificate=true
+    ```
+
+    <Info>
+      This setting is required for SQL Server 2019+ to accept self-signed certificates
+    </Info>
+  </Accordion>
+
+  <Accordion title="Multiple Databases" icon="layer-group">
+    The application connects to two main databases:
+
+    - **WSPaqueteria**: Package management and client data
+    - **WSDonaciones**: Donations and verification codes
+
+    Ensure the database name in `Conf.txt` matches your primary database. The application will access both databases using the same credentials.
+  </Accordion>
+</AccordionGroup>
+
+## JWT Authentication
+
+JSON Web Token (JWT) configuration for API authentication and authorization.
+
+### Configuration in appsettings.json
+
+```json appsettings.json
+{
+  "Jwt": {
+    "Key": "Q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l90@",
+    "Expires": 3600
+  }
+}
+```
+
+### Configuration Options
+
+<ParamField path="Jwt.Key" type="string" required>
+  Secret key used to sign and validate JWT tokens
+  
+  **Requirements:**
+  - Minimum 32 characters (256 bits)
+  - Use strong, random characters
+  - Include letters, numbers, and special characters
+  - Never commit production keys to version control
+  
+  **Example:**
+  ```
+  Q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l90@
+  ```
+</ParamField>
+
+<ParamField path="Jwt.Expires" type="integer" default={3600}>
+  Token expiration time in seconds
+  
+  **Common values:**
+  - `3600` - 1 hour (recommended for production)
+  - `7200` - 2 hours
+  - `86400` - 24 hours (development only)
+  
+  **Default:** 3600 seconds (1 hour)
+</ParamField>
+
+### JWT Token Validation
+
+The API validates tokens with the following parameters:
+
+```csharp Program.cs:22-29
+options.TokenValidationParameters = new TokenValidationParameters
+{
+    ValidateIssuer = false,
+    ValidateAudience = false,
+    ValidateLifetime = true,
+    ValidateIssuerSigningKey = true,
+    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+};
+```
+
+<Note>
+  Issuer and Audience validation are disabled. Only lifetime and signing key are validated.
+</Note>
+
+### Generating Secure Keys
+
+Generate a secure JWT key using PowerShell or Bash:
+
+<CodeGroup>
+```powershell PowerShell
+[Convert]::ToBase64String((1..64 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
+```bash Bash
+openssl rand -base64 64 | tr -d "\n" && echo
+```
+
+```python Python
+import secrets
+import string
+
+chars = string.ascii_letters + string.digits + string.punctuation
+print(''.join(secrets.choice(chars) for _ in range(64)))
+```
+</CodeGroup>
+
+## Email Configuration
+
+Configure email addresses for system notifications and communications.
+
+### Configuration in appsettings.json
+
+```json appsettings.json
+{
+  "CorreosElectronicos": {
+    "Correo1": "[email protected]",
+    "Correo2": "[email protected]",
+    "Correo3": "[email protected]"
+  }
+}
+```
+
+### Email Settings
+
+<ParamField path="CorreosElectronicos.Correo1" type="string">
+  Primary email address for system notifications
+</ParamField>
+
+<ParamField path="CorreosElectronicos.Correo2" type="string">
+  Secondary email address for notifications
+</ParamField>
+
+<ParamField path="CorreosElectronicos.Correo3" type="string">
+  Tertiary email address for notifications
+</ParamField>
+
+<Info>
+  These email addresses are injected via dependency injection using `IOptions<CorreosElectronicos>`
+</Info>
+
+## Twilio Configuration (Optional)
+
+The application includes Twilio SDK for SMS notifications (currently commented out in code).
+
+### Adding Twilio Support
+
+If you want to enable SMS functionality:
+
+1. Add Twilio configuration to `appsettings.json`:
+
+```json appsettings.json
+{
+  "Twilio": {
+    "AccountSid": "your_account_sid",
+    "AuthToken": "your_auth_token",
+    "PhoneNumber": "+1234567890"
+  }
+}
+```
+
+2. Uncomment and update the Twilio code in `BCliente.cs:139-145`:
+
+```csharp
+Twilio.TwilioClient.Init(accountSid, authToken);
+var msg = Twilio.Rest.Api.V2010.Account.MessageResource.Create(
+    body: message,
+    from: new Twilio.Types.PhoneNumber(phoneNumber),
+    to: new Twilio.Types.PhoneNumber(recipientPhone)
+);
+```
+
+## Logging Configuration
+
+Configure application logging levels:
+
+```json appsettings.json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
+```
+
+### Log Levels
+
+<ResponseField name="Trace" type="0">
+  Most detailed logs. May include sensitive data. Never enable in production.
+</ResponseField>
+
+<ResponseField name="Debug" type="1">
+  Detailed logs for development debugging.
+</ResponseField>
+
+<ResponseField name="Information" type="2">
+  General application flow information. Recommended for production.
+</ResponseField>
+
+<ResponseField name="Warning" type="3">
+  Unexpected events that don't stop execution.
+</ResponseField>
+
+<ResponseField name="Error" type="4">
+  Errors and exceptions that need attention.
+</ResponseField>
+
+<ResponseField name="Critical" type="5">
+  Critical failures requiring immediate attention.
+</ResponseField>
+
+## Environment-Specific Configuration
+
+### Development Settings
+
+Create `appsettings.Development.json` for development-only settings:
+
+```json appsettings.Development.json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "Microsoft.AspNetCore": "Information"
+    }
+  },
+  "Jwt": {
+    "Expires": 86400
+  }
+}
+```
+
+### Production Settings
+
+Create `appsettings.Production.json` for production settings:
+
+```json appsettings.Production.json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "yourdomain.com;api.yourdomain.com"
+}
+```
+
+## Allowed Hosts
+
+Configure which hosts can access the API:
+
+```json
+{
+  "AllowedHosts": "*"
+}
+```
+
+<Warning>
+  In production, replace `*` with specific domains: `"yourdomain.com;api.yourdomain.com"`
+</Warning>
+
+## Static Files Configuration
+
+The application serves static files from multiple locations:
+
+```csharp Program.cs:83-106
+// Default wwwroot folder
+app.UseStaticFiles();
+
+// Serve index.html from ServiciosConsolaCentralizada folder
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "ServiciosConsolaCentralizada")),
+    RequestPath = ""
+});
+```
+
+### Image Storage Configuration
+
+Product images path is configured in the database:
+
+```sql
+SELECT * FROM Cat_Parametro WHERE Descripcion = 'RUTA_IMAGENES_PRODUCTOS'
+```
+
+The application dynamically retrieves this path from the `Cat_Parametro` table.
+
+## Configuration Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Security" icon="lock">
+    - Never commit sensitive data to version control
+    - Use environment variables for secrets in production
+    - Rotate JWT keys regularly
+    - Use strong, unique passwords
+  </Card>
+  
+  <Card title="Environment Variables" icon="layer-group">
+    Override settings using environment variables:
+    ```bash
+    export Jwt__Key="your-production-key"
+    export Jwt__Expires="3600"
+    ```
+  </Card>
+  
+  <Card title="Configuration Hierarchy" icon="list-ol">
+    Settings are loaded in order (later overrides earlier):
+    1. appsettings.json
+    2. appsettings.{Environment}.json
+    3. Environment variables
+    4. Command-line arguments
+  </Card>
+  
+  <Card title="Validation" icon="check">
+    Validate configuration on startup:
+    - Check JWT key length
+    - Verify database connectivity
+    - Test email configuration
+    - Validate required settings exist
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Setup Guide" icon="wrench" href="/guides/setup">
+    Return to the development setup guide
+  </Card>
+  <Card title="Deployment" icon="rocket" href="/guides/deployment">
+    Learn how to deploy your configured application
+  </Card>
+</CardGroup>

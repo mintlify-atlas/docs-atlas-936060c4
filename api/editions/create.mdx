@@ -1,0 +1,74 @@
+---
+title: 'Create Edition'
+description: 'Create a new edition in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Ediciones/CrearEdicion
+Content-Type: application/json
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="nombre" type="string" required>
+  The name of the edition
+</ParamField>
+
+<ParamField body="folio_inicio" type="integer" required>
+  The starting folio number for the edition
+</ParamField>
+
+<ParamField body="folio_fin" type="integer" required>
+  The ending folio number for the edition
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```json Example Request
+{
+  "nombre": "Edición Primavera 2024",
+  "folio_inicio": 1000,
+  "folio_fin": 2000
+}
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A confirmation message indicating the edition was created successfully
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Edición creada exitosamente"
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Bad Request (No Insert)
+{
+  "error": "No se inserto la edicion de prueba"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Edition created successfully
+- `400 Bad Request` - Invalid request data or creation failed
+
+## Source Reference
+
+Controller: `EdicionesController.cs:13-26`

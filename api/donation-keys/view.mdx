@@ -1,0 +1,108 @@
+---
+title: 'View Donation Key'
+description: 'Retrieve donation key information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+GET /Claves/VerClaveDonativo?identificador={identificador}
+```
+</CodeGroup>
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the donation key to retrieve
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```http Example Request
+GET /Claves/VerClaveDonativo?identificador=X
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the donation key was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="idclave" type="integer">
+  The ID of the donation key
+</ResponseField>
+
+<ResponseField name="codigo" type="string">
+  The code of the donation key
+</ResponseField>
+
+<ResponseField name="cantidad" type="decimal">
+  The amount associated with the donation key
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "Resultado": true,
+  "Mensaje": "Clave de donativo encontrada",
+  "idclave": 1,
+  "codigo": "X",
+  "cantidad": 10.00
+}
+```
+
+```json 400 - Bad Request (Missing Identifier)
+{
+  "error": "Proporcione datos al identificador"
+}
+```
+
+```json 400 - Bad Request (Service Error)
+{
+  "error": "No se obtuvo respuesta del servicio"
+}
+```
+
+```json 400 - Bad Request (Error Message)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 404 - Not Found (No Data)
+{
+  "error": "No se encontraron datos"
+}
+```
+
+```json 404 - Not Found (Key Not Found)
+{
+  "mensaje": "Clave de donativo no encontrada"
+}
+```
+
+```json 400 - Bad Request (Exception)
+{
+  "error": "Error al buscar el producto: [exception message]"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Donation key found and returned successfully
+- `400 Bad Request` - Invalid request, missing identifier, or service error
+- `404 Not Found` - Donation key not found or no data available
+
+## Source Reference
+
+Controller: `ClavesController.cs:46-98`

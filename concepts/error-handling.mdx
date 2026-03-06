@@ -1,0 +1,432 @@
+---
+title: 'Error Handling'
+description: 'Error handling patterns, HTTP status codes, and error response formats used in the DonaSF API'
+---
+
+## Overview
+
+The DonaSF API implements consistent error handling across all layers, from database operations through business logic to HTTP responses. Understanding these patterns is essential for proper API integration and troubleshooting.
+
+## Error Response Format
+
+All API endpoints return errors in a consistent format:
+
+### Standard Error Response
+
+```json
+{
+  "error": "Error description message"
+}
+```
+
+For more complex errors, especially from queries:
+
+```json
+{
+  "mensaje": "Detailed error message"
+}
+```
+
+### Success Response with Result Flag
+
+Many endpoints return a result flag to indicate success/failure:
+
+```json
+{
+  "Resultado": false,
+  "Mensaje": "No se encontró el registro"
+}
+```
+
+## HTTP Status Codes
+
+The API uses standard HTTP status codes to indicate the outcome of requests:
+
+<CardGroup cols={2}>
+  <Card title="200 OK" icon="check">
+    Request succeeded. Returns data or success message.
+  </Card>
+  
+  <Card title="400 Bad Request" icon="circle-xmark">
+    Invalid input, missing parameters, or business rule violation.
+  </Card>
+  
+  <Card title="404 Not Found" icon="magnifying-glass">
+    Requested resource does not exist in the database.
+  </Card>
+  
+  <Card title="500 Internal Server Error" icon="triangle-exclamation">
+    Unhandled exception or database connection failure (implicit).
+  </Card>
+</CardGroup>
+
+## Error Handling by Layer
+
+### Controller Layer (API)
+
+Controllers validate input and transform business layer errors into HTTP responses.
+
+#### Input Validation Errors
+
+**Missing Required Parameters:**
+
+```csharp
+if (string.IsNullOrEmpty(identificador))
+    return BadRequest("Proporcione datos al Identificador");
+
+if (string.IsNullOrWhiteSpace(identificador))
+    return BadRequest("Proporcione datos al identificador");
+```
+
+**Response:**
+```json
+HTTP 400 Bad Request
+"Proporcione datos al Identificador"
+```
+
+#### Business Logic Errors
+
+**Error from Business Layer:**
+
+```csharp
+var resultados = new BDonacion().CrearDonacion(jSONDonacionL);
+if (!string.IsNullOrEmpty(resultados.error))
+    return BadRequest($"Error {resultados.error}");
+```
+
+**Response:**
+```json
+HTTP 400 Bad Request
+"Error: Cannot insert duplicate key"
+```
+
+#### Data Not Found Errors
+
+**Empty Result Set:**
+
+```csharp
+DataTable tabla = resultados.informacion as DataTable;
+
+if (tabla == null || tabla.Rows.Count == 0)
+    return NotFound("No se encontraron Datos");
+```
+
+**Response:**
+```json
+HTTP 404 Not Found
+"No se encontraron Datos"
+```
+
+**Result Flag Check:**
+
+```csharp
+bool donacionEncontrada = tabla.Rows[0].Field<bool>("Resultado");
+
+if (!donacionEncontrada)
+{
+    return NotFound(new
+    {
+        mensaje = tabla.Rows[0]["resultados"].ToString()
+    });
+}
+```
+
+**Response:**
+```json
+HTTP 404 Not Found
+{
+  "mensaje": "No se encontró la donación con el identificador proporcionado"
+}
+```
+
+#### Exception Handling
+
+**Try-Catch Wrapper:**
+
+```csharp
+try
+{
+    // Validation and business logic
+}
+catch(Exception ex)
+{
+    return BadRequest($"Error al buscar la donacion {ex.Message}");
+}
+```
+
+**Response:**
+```json
+HTTP 400 Bad Request
+"Error al buscar la donacion: Connection timeout"
+```
+
+### Business Logic Layer
+
+Business logic classes catch exceptions and return errors via `InfoCompartidaCapas`.
+
+#### Standard Pattern
+
+```csharp
+public InfoCompartidaCapas CrearDonacion(JSONDonacionL jSONDonacionL)
+{
+    InfoCompartidaCapas info = new InfoCompartidaCapas();
+    try
+    {
+        IDMDonacion consulta = new CDMDonacion(new DMDonacion());
+        DataTable tabla = consulta.CrearDonacion(jSONDonacionL);
+        info.informacion = tabla;
+        info.error = null;  // Success
+    }
+    catch (Exception ex)
+    {
+        info.informacion = null;
+        info.error = ex.Message;  // Error captured
+    }
+    return info;
+}
+```
+
+#### Error Propagation
+
+Errors from the data layer are caught and propagated through `InfoCompartidaCapas.error`:
+
+```csharp
+public class InfoCompartidaCapas
+{
+    public object? informacion { get; set; }
+    public string? error { get; set; }
+}
+```
+
+### Data Access Layer
+
+The data layer handles SQL exceptions and connection errors.
+
+#### Connection Errors
+
+```csharp
+try
+{
+    ConectarSinTransaccion();
+    consulta.ExecuteNonQuery();
+    DesconectarSinTransaccion();
+    return new InfoCompartidaCapas() { informacion = true };
+}
+catch (Exception ex)
+{
+    DesconectarSinTransaccionError();
+    throw;  // Propagate to business layer
+}
+```
+
+#### SQL Exceptions
+
+SQL Server exceptions (constraint violations, deadlocks, etc.) are thrown and caught in the business layer.
+
+## Common Error Scenarios
+
+### 1. Invalid Input Parameters
+
+<CodeGroup>
+```json Request
+POST /Misionero/CrearMisionero
+{
+  "nombre": "",
+  "correo": "test@example.com"
+}
+```
+
+```json Response (400)
+"Error: El nombre es requerido"
+```
+</CodeGroup>
+
+### 2. Resource Not Found
+
+<CodeGroup>
+```http Request
+GET /Claves/VerClaveDonativo?identificador=999
+```
+
+```json Response (404)
+{
+  "mensaje": "No se encontró la clave de donativo con ID 999"
+}
+```
+</CodeGroup>
+
+### 3. Duplicate Entry
+
+<CodeGroup>
+```json Request
+POST /Claves/CrearClaveDonativo
+{
+  "codigo": "X",
+  "cantidad": 10.00
+}
+```
+
+```json Response (400)
+"Error: Violation of UNIQUE KEY constraint 'uq_codigo'"
+```
+</CodeGroup>
+
+### 4. Database Connection Failure
+
+<CodeGroup>
+```http Request
+GET /Donacion/VerDonaciones?identificador=123
+```
+
+```json Response (400)
+"Error al buscar la donacion: A network-related error occurred while establishing a connection to SQL Server"
+```
+</CodeGroup>
+
+### 5. Foreign Key Constraint Violation
+
+<CodeGroup>
+```json Request
+POST /Misionero/CrearMisionero
+{
+  "nombre": "Juan Pérez",
+  "idadmin": 999
+}
+```
+
+```json Response (400)
+"Error: The INSERT statement conflicted with the FOREIGN KEY constraint 'fk_misionero_admin'"
+```
+</CodeGroup>
+
+### 6. Data Operation Failure
+
+<CodeGroup>
+```json Request
+POST /Talones/CrearTalones
+{
+  "folio": 12345,
+  "idclave": 1
+}
+```
+
+```json Response (400)
+{
+  "error": "No se insertó el talón de prueba"
+}
+```
+</CodeGroup>
+
+### 7. Server Communication Error
+
+<CodeGroup>
+```http Request
+POST /Admin/VerAdministrador?identificador=abc
+```
+
+```json Response (400)
+"No se obtuvo respuesta del servicio"
+```
+</CodeGroup>
+
+## Error Handling Best Practices
+
+<AccordionGroup>
+  <Accordion title="Check Business Layer Errors First">
+    Always check `resultados.error` immediately after calling business logic methods:
+    
+    ```csharp
+    var resultados = new BDonacion().CrearDonacion(jSONDonacionL);
+    if (!string.IsNullOrEmpty(resultados.error))
+        return BadRequest($"Error {resultados.error}");
+    ```
+  </Accordion>
+  
+  <Accordion title="Validate DataTable Results">
+    Always check if DataTable is null or empty before accessing rows:
+    
+    ```csharp
+    DataTable tabla = resultados.informacion as DataTable;
+    if (tabla == null || tabla.Rows.Count == 0)
+        return NotFound("No se encontraron datos");
+    ```
+  </Accordion>
+  
+  <Accordion title="Use Field<T> for BIT Columns">
+    When reading BIT (boolean) columns from SQL Server, use `Field<bool>()` to avoid casting errors:
+    
+    ```csharp
+    bool adminencontrado = tabla.Rows[0].Field<bool>("Resultado");
+    ```
+  </Accordion>
+  
+  <Accordion title="Wrap Complex Operations in Try-Catch">
+    Use try-catch blocks in controllers for operations with multiple steps:
+    
+    ```csharp
+    try
+    {
+        // Validation and processing
+    }
+    catch (Exception ex)
+    {
+        return BadRequest($"Error: {ex.Message}");
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Return Meaningful Error Messages">
+    Provide context in error messages to help clients understand what went wrong:
+    
+    ```csharp
+    return BadRequest($"Error al buscar el Administrador: {ex.Message}");
+    ```
+  </Accordion>
+  
+  <Accordion title="Handle Null Responses">
+    Check for null responses from business layer before processing:
+    
+    ```csharp
+    if (resultados == null)
+        return BadRequest("No se obtuvo respuesta del servidor");
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Debugging Errors
+
+### Reading Error Messages
+
+Error messages follow specific patterns based on the source:
+
+<ResponseField name="Error: ..." type="string">
+  Business logic or validation error from the business layer
+</ResponseField>
+
+<ResponseField name="No se ..." type="string">
+  Spanish error message indicating a failed operation or missing data
+</ResponseField>
+
+<ResponseField name="Error al ..." type="string">
+  Exception caught during a specific operation (e.g., "Error al buscar")
+</ResponseField>
+
+<ResponseField name="Proporcione ..." type="string">
+  Missing or invalid input parameter
+</ResponseField>
+
+### Common SQL Server Errors
+
+| Error Pattern | Cause | Solution |
+|---------------|-------|----------|
+| `UNIQUE KEY constraint` | Duplicate value in unique column | Check for existing records before insert |
+| `FOREIGN KEY constraint` | Referenced record doesn't exist | Verify parent record exists |
+| `CHECK constraint` | Value violates check rule | Review constraint rules (e.g., `folio_inicio < folio_fin`) |
+| `Cannot insert NULL` | Required field is null | Provide all required fields |
+| `Connection timeout` | Database unreachable | Check connection string and network |
+
+## Related Documentation
+
+- [System Architecture](/concepts/architecture) - Error handling across layers
+- [Data Model](/concepts/data-model) - Database constraints and validation
+- [API Reference](/api/authentication/jwt) - Endpoint-specific error responses

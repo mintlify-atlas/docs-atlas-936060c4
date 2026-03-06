@@ -1,0 +1,84 @@
+---
+title: 'Create Cash Delivery'
+description: 'Create a new cash delivery record in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /CrearEntregaEfectivo
+Content-Type: application/json
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="iddonacion" type="integer" required>
+  The ID of the donation
+</ParamField>
+
+<ParamField body="idedicion" type="integer" required>
+  The ID of the edition
+</ParamField>
+
+<ParamField body="idtalon" type="integer" required>
+  The ID of the voucher (talon)
+</ParamField>
+
+<ParamField body="idmisionero" type="integer" required>
+  The ID of the missionary
+</ParamField>
+
+<ParamField body="idestadoentrega" type="integer" required>
+  The ID of the delivery state
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```json Example Request
+{
+  "iddonacion": 5,
+  "idedicion": 2,
+  "idtalon": 123,
+  "idmisionero": 10,
+  "idestadoentrega": 1
+}
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A confirmation message indicating the cash delivery was created successfully
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Entrega de efectivo creada exitosamente"
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Bad Request (No Insert)
+{
+  "error": "No se inserto la entrega de efectivo de prueba"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Cash delivery created successfully
+- `400 Bad Request` - Invalid request data or creation failed
+
+## Source Reference
+
+Controller: `EntregaEfectivoController.cs:11-24`

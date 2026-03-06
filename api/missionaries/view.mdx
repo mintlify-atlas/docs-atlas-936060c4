@@ -1,0 +1,120 @@
+---
+title: 'View Missionary'
+api: 'GET /Misionero/VerMisionero'
+---
+
+Retrieves information about a specific missionary by their identifier.
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier for the missionary to retrieve
+</ParamField>
+
+## Request Example
+
+```bash
+GET /Misionero/VerMisionero?identificador=123456
+```
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the missionary was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message with additional information about the operation result
+</ResponseField>
+
+<ResponseField name="nombre" type="string">
+  The name of the missionary
+</ResponseField>
+
+<ResponseField name="correo" type="string">
+  The email address of the missionary
+</ResponseField>
+
+<ResponseField name="telefono" type="string">
+  The phone number of the missionary
+</ResponseField>
+
+<ResponseField name="idadmin" type="integer">
+  The ID of the administrator associated with this missionary
+</ResponseField>
+
+### Success Response
+
+<ResponseExample>
+```json
+{
+  "Resultado": true,
+  "Mensaje": "Misionero encontrado exitosamente",
+  "nombre": "Juan Perez",
+  "correo": "juan.perez@example.com",
+  "telefono": "+1234567890",
+  "idadmin": 1
+}
+```
+</ResponseExample>
+
+## Status Codes
+
+<ResponseField name="200" type="Success">
+  Missionary was found and information returned successfully
+</ResponseField>
+
+<ResponseField name="400" type="Error">
+  Bad request - returned in the following cases:
+  - The `identificador` parameter is missing or empty
+  - No response received from the service
+  - An error occurred during the search operation
+</ResponseField>
+
+<ResponseField name="404" type="Not Found">
+  Missionary not found - returned when:
+  - No data was found for the given identifier
+  - The missionary exists but the `Resultado` flag is false
+</ResponseField>
+
+## Error Responses
+
+### Missing Identifier
+
+<ResponseExample>
+```json
+"Proporcione datos al identificador"
+```
+</ResponseExample>
+
+### Service Error
+
+<ResponseExample>
+```json
+"Error: [error message]"
+```
+</ResponseExample>
+
+### Not Found
+
+<ResponseExample>
+```json
+"No se encontraron datos"
+```
+</ResponseExample>
+
+<ResponseExample>
+```json
+{
+  "mensaje": "Misionero no encontrado"
+}
+```
+</ResponseExample>
+
+### General Error
+
+<ResponseExample>
+```json
+"Error al buscar el Misionero: [exception message]"
+```
+</ResponseExample>

@@ -1,0 +1,768 @@
+---
+title: 'Deployment Guide'
+description: 'Deploy the DonaSF API to production environments'
+icon: 'rocket'
+---
+
+## Deployment Overview
+
+This guide covers deploying the DonaSF API built with ASP.NET Core .NET 10.0 to production environments including Windows Server, Linux servers, and cloud platforms.
+
+## Pre-Deployment Checklist
+
+Before deploying to production, ensure you have:
+
+<Check>Database server configured and accessible</Check>
+<Check>SQL scripts executed and database initialized</Check>
+<Check>Production `Conf.txt` with secure credentials</Check>
+<Check>Strong JWT key configured (min 32 characters)</Check>
+<Check>Email addresses configured</Check>
+<Check>SSL/TLS certificate ready (for HTTPS)</Check>
+<Check>Firewall rules configured</Check>
+<Check>Backup strategy in place</Check>
+
+## Build for Production
+
+### Clean and Build
+
+<Steps>
+  <Step title="Clean Previous Builds">
+    Remove any previous build artifacts:
+
+    ```bash
+    dotnet clean PaqueteriaWS.sln --configuration Release
+    ```
+  </Step>
+
+  <Step title="Restore Dependencies">
+    Ensure all NuGet packages are restored:
+
+    ```bash
+    dotnet restore PaqueteriaWS.sln
+    ```
+  </Step>
+
+  <Step title="Build in Release Mode">
+    Build the solution with optimizations:
+
+    ```bash
+    dotnet build PaqueteriaWS.sln --configuration Release
+    ```
+
+    This creates optimized binaries with:
+    - Code optimizations enabled
+    - Debug symbols removed
+    - Smaller assembly size
+  </Step>
+</Steps>
+
+## Publishing the Application
+
+### Self-Contained Deployment
+
+Create a self-contained deployment that includes the .NET runtime:
+
+<CodeGroup>
+```bash Windows (x64)
+dotnet publish ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj \
+  --configuration Release \
+  --runtime win-x64 \
+  --self-contained true \
+  --output ./publish/win-x64
+```
+
+```bash Linux (x64)
+dotnet publish ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj \
+  --configuration Release \
+  --runtime linux-x64 \
+  --self-contained true \
+  --output ./publish/linux-x64
+```
+
+```bash macOS (ARM64)
+dotnet publish ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj \
+  --configuration Release \
+  --runtime osx-arm64 \
+  --self-contained true \
+  --output ./publish/osx-arm64
+```
+</CodeGroup>
+
+### Framework-Dependent Deployment
+
+Smaller deployment that requires .NET 10.0 runtime on the server:
+
+```bash
+dotnet publish ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj \
+  --configuration Release \
+  --output ./publish/framework-dependent
+```
+
+<Note>
+  Framework-dependent deployments are smaller but require .NET 10.0 runtime installed on the target server
+</Note>
+
+### Single File Deployment
+
+Bundle everything into a single executable:
+
+```bash
+dotnet publish ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj \
+  --configuration Release \
+  --runtime win-x64 \
+  --self-contained true \
+  --output ./publish/single-file \
+  -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+## Configuration for Production
+
+### Create Production Configuration
+
+Create `appsettings.Production.json` in the publish directory:
+
+```json appsettings.Production.json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  },
+  "AllowedHosts": "yourdomain.com;api.yourdomain.com",
+  "Jwt": {
+    "Key": "your-production-jwt-key-min-32-chars-long-use-env-vars",
+    "Expires": 3600
+  },
+  "CorreosElectronicos": {
+    "Correo1": "[email protected]",
+    "Correo2": "[email protected]",
+    "Correo3": "[email protected]"
+  }
+}
+```
+
+### Create Production Conf.txt
+
+Create a secure `Conf.txt` file with production database credentials:
+
+```text Conf.txt
+production-server.database.windows.net:WSDonaciones:produser:SecureProductionPassword123!
+```
+
+<Warning>
+  **Security Best Practice:** Use environment variables or Azure Key Vault for sensitive data instead of storing in configuration files
+</Warning>
+
+### Environment Variables
+
+Override configuration using environment variables:
+
+<CodeGroup>
+```bash Linux/macOS
+export ASPNETCORE_ENVIRONMENT=Production
+export Jwt__Key="your-secure-production-jwt-key-here"
+export Jwt__Expires="3600"
+export CorreosElectronicos__Correo1="[email protected]"
+```
+
+```powershell Windows PowerShell
+$env:ASPNETCORE_ENVIRONMENT="Production"
+$env:Jwt__Key="your-secure-production-jwt-key-here"
+$env:Jwt__Expires="3600"
+$env:CorreosElectronicos__Correo1="[email protected]"
+```
+
+```cmd Windows CMD
+set ASPNETCORE_ENVIRONMENT=Production
+set Jwt__Key=your-secure-production-jwt-key-here
+set Jwt__Expires=3600
+set CorreosElectronicos__Correo1=[email protected]
+```
+</CodeGroup>
+
+## Deployment Scenarios
+
+### Windows Server with IIS
+
+<Steps>
+  <Step title="Install Prerequisites">
+    Install required components on Windows Server:
+
+    - .NET 10.0 Hosting Bundle (for framework-dependent deployment)
+    - IIS with ASP.NET Core Module
+    - URL Rewrite Module (optional)
+
+    Download from: https://dotnet.microsoft.com/download/dotnet/10.0
+  </Step>
+
+  <Step title="Create IIS Application">
+    1. Open IIS Manager
+    2. Create a new Application Pool:
+       - Name: `DonaSF-API`
+       - .NET CLR Version: `No Managed Code`
+       - Managed Pipeline Mode: `Integrated`
+    3. Create a new Website or Application:
+       - Physical path: `C:\inetpub\DonaSF-API`
+       - Application Pool: `DonaSF-API`
+       - Binding: HTTP port 80 or HTTPS port 443
+  </Step>
+
+  <Step title="Deploy Files">
+    Copy published files to IIS directory:
+
+    ```powershell
+    Copy-Item -Path .\publish\win-x64\* -Destination C:\inetpub\DonaSF-API -Recurse
+    ```
+
+    Ensure `Conf.txt` and `appsettings.Production.json` are in the root directory.
+  </Step>
+
+  <Step title="Configure Permissions">
+    Grant IIS user access to the application directory:
+
+    ```powershell
+    icacls "C:\inetpub\DonaSF-API" /grant "IIS AppPool\DonaSF-API:(OI)(CI)F" /T
+    ```
+  </Step>
+
+  <Step title="Configure web.config">
+    Create or update `web.config` for IIS:
+
+    ```xml web.config
+    <?xml version="1.0" encoding="utf-8"?>
+    <configuration>
+      <location path="." inheritInChildApplications="false">
+        <system.webServer>
+          <handlers>
+            <add name="aspNetCore" path="*" verb="*" modules="AspNetCoreModuleV2" resourceType="Unspecified" />
+          </handlers>
+          <aspNetCore processPath=".\ServiciosConsolaCentralizada.exe" 
+                      arguments="" 
+                      stdoutLogEnabled="true" 
+                      stdoutLogFile=".\logs\stdout" 
+                      hostingModel="inprocess">
+            <environmentVariables>
+              <environmentVariable name="ASPNETCORE_ENVIRONMENT" value="Production" />
+            </environmentVariables>
+          </aspNetCore>
+        </system.webServer>
+      </location>
+    </configuration>
+    ```
+  </Step>
+</Steps>
+
+### Linux Server with systemd
+
+<Steps>
+  <Step title="Install .NET Runtime">
+    Install .NET 10.0 runtime (for framework-dependent) or skip for self-contained:
+
+    ```bash
+    wget https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb
+    sudo dpkg -i packages-microsoft-prod.deb
+    sudo apt-get update
+    sudo apt-get install -y aspnetcore-runtime-10.0
+    ```
+  </Step>
+
+  <Step title="Create Application User">
+    Create a dedicated user for running the application:
+
+    ```bash
+    sudo useradd -r -s /bin/false donasf-api
+    ```
+  </Step>
+
+  <Step title="Deploy Application Files">
+    Copy files to `/var/www/donasf-api`:
+
+    ```bash
+    sudo mkdir -p /var/www/donasf-api
+    sudo cp -r ./publish/linux-x64/* /var/www/donasf-api/
+    sudo chown -R donasf-api:donasf-api /var/www/donasf-api
+    sudo chmod +x /var/www/donasf-api/ServiciosConsolaCentralizada
+    ```
+  </Step>
+
+  <Step title="Create systemd Service">
+    Create `/etc/systemd/system/donasf-api.service`:
+
+    ```ini donasf-api.service
+    [Unit]
+    Description=DonaSF API Service
+    After=network.target
+
+    [Service]
+    Type=notify
+    User=donasf-api
+    WorkingDirectory=/var/www/donasf-api
+    ExecStart=/var/www/donasf-api/ServiciosConsolaCentralizada
+    Restart=always
+    RestartSec=10
+    KillSignal=SIGINT
+    SyslogIdentifier=donasf-api
+    Environment=ASPNETCORE_ENVIRONMENT=Production
+    Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+
+    [Install]
+    WantedBy=multi-user.target
+    ```
+
+    Enable and start the service:
+
+    ```bash
+    sudo systemctl daemon-reload
+    sudo systemctl enable donasf-api
+    sudo systemctl start donasf-api
+    sudo systemctl status donasf-api
+    ```
+  </Step>
+
+  <Step title="Configure Nginx Reverse Proxy">
+    Create `/etc/nginx/sites-available/donasf-api`:
+
+    ```nginx
+    server {
+        listen 80;
+        server_name api.yourdomain.com;
+
+        location / {
+            proxy_pass http://localhost:5000;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection keep-alive;
+            proxy_set_header Host $host;
+            proxy_cache_bypass $http_upgrade;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+    ```
+
+    Enable the site:
+
+    ```bash
+    sudo ln -s /etc/nginx/sites-available/donasf-api /etc/nginx/sites-enabled/
+    sudo nginx -t
+    sudo systemctl reload nginx
+    ```
+  </Step>
+</Steps>
+
+### Docker Container
+
+<Steps>
+  <Step title="Create Dockerfile">
+    Create a `Dockerfile` in the solution root:
+
+    ```dockerfile Dockerfile
+    FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+    WORKDIR /app
+    EXPOSE 80
+    EXPOSE 443
+
+    FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+    WORKDIR /src
+    COPY ["ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj", "ServiciosConsolaCentralizada/"]
+    COPY ["BussinesRuls/BussinesRuls.csproj", "BussinesRuls/"]
+    COPY ["DataManagment/DataManagment.csproj", "DataManagment/"]
+    COPY ["Objects/Objects.csproj", "Objects/"]
+    RUN dotnet restore "ServiciosConsolaCentralizada/ServiciosConsolaCentralizada.csproj"
+    COPY . .
+    WORKDIR "/src/ServiciosConsolaCentralizada"
+    RUN dotnet build "ServiciosConsolaCentralizada.csproj" -c Release -o /app/build
+
+    FROM build AS publish
+    RUN dotnet publish "ServiciosConsolaCentralizada.csproj" -c Release -o /app/publish
+
+    FROM base AS final
+    WORKDIR /app
+    COPY --from=publish /app/publish .
+    ENTRYPOINT ["dotnet", "ServiciosConsolaCentralizada.dll"]
+    ```
+  </Step>
+
+  <Step title="Build Docker Image">
+    ```bash
+    docker build -t donasf-api:latest .
+    ```
+  </Step>
+
+  <Step title="Create docker-compose.yml">
+    ```yaml docker-compose.yml
+    version: '3.8'
+
+    services:
+      api:
+        image: donasf-api:latest
+        ports:
+          - "5000:80"
+        environment:
+          - ASPNETCORE_ENVIRONMENT=Production
+          - Jwt__Key=${JWT_KEY}
+          - Jwt__Expires=3600
+        volumes:
+          - ./Conf.txt:/app/Conf.txt:ro
+          - ./appsettings.Production.json:/app/appsettings.Production.json:ro
+        restart: unless-stopped
+        depends_on:
+          - sqlserver
+
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        environment:
+          - ACCEPT_EULA=Y
+          - SA_PASSWORD=YourStrong@Password123
+        ports:
+          - "1433:1433"
+        volumes:
+          - sqldata:/var/opt/mssql
+        restart: unless-stopped
+
+    volumes:
+      sqldata:
+    ```
+  </Step>
+
+  <Step title="Run with Docker Compose">
+    ```bash
+    docker-compose up -d
+    ```
+  </Step>
+</Steps>
+
+## Database Deployment
+
+### SQL Server Deployment Considerations
+
+<AccordionGroup>
+  <Accordion title="Database Creation" icon="database">
+    Execute the database scripts on your production SQL Server:
+
+    ```bash
+    # Connect to production SQL Server
+    sqlcmd -S production-server -U sa -P password
+
+    # Execute database scripts
+    :r ServiciosConsolaCentralizada/Database/Script/BDPaqueteria.sql
+    :r ServiciosConsolaCentralizada/Database/ScriptDonaciones/Donaciones.sql
+    GO
+    ```
+  </Accordion>
+
+  <Accordion title="Connection Security" icon="shield">
+    **Best Practices:**
+
+    - Use SQL Server authentication with strong passwords
+    - Create dedicated database user with minimal permissions
+    - Enable encrypted connections (TLS 1.2+)
+    - Restrict network access with firewall rules
+    - Regular security audits and updates
+
+    **Create dedicated user:**
+
+    ```sql
+    USE [WSDonaciones];
+    GO
+
+    CREATE LOGIN [donasf_api_user] WITH PASSWORD = 'StrongPassword123!';
+    CREATE USER [donasf_api_user] FOR LOGIN [donasf_api_user];
+
+    -- Grant minimum required permissions
+    ALTER ROLE db_datareader ADD MEMBER [donasf_api_user];
+    ALTER ROLE db_datawriter ADD MEMBER [donasf_api_user];
+    GRANT EXECUTE TO [donasf_api_user];
+    GO
+    ```
+  </Accordion>
+
+  <Accordion title="Backup Strategy" icon="floppy-disk">
+    Implement regular database backups:
+
+    ```sql
+    -- Full backup daily
+    BACKUP DATABASE [WSDonaciones] 
+    TO DISK = 'C:\Backups\WSDonaciones_Full.bak'
+    WITH FORMAT, INIT, COMPRESSION;
+
+    -- Transaction log backup hourly
+    BACKUP LOG [WSDonaciones] 
+    TO DISK = 'C:\Backups\WSDonaciones_Log.trn'
+    WITH COMPRESSION;
+    ```
+
+    Set up automated backup schedules using SQL Server Agent or Azure Backup.
+  </Accordion>
+
+  <Accordion title="Performance Tuning" icon="gauge-high">
+    **Index Optimization:**
+    - Review and create indexes for frequently queried columns
+    - Monitor index fragmentation and rebuild regularly
+    - Use execution plans to identify slow queries
+
+    **Connection Pooling:**
+    The application uses `Microsoft.Data.SqlClient` which automatically enables connection pooling.
+
+    **Monitoring:**
+    ```sql
+    -- Check active connections
+    SELECT 
+        DB_NAME(dbid) as DatabaseName,
+        COUNT(dbid) as NumberOfConnections,
+        loginame as LoginName
+    FROM sys.sysprocesses
+    WHERE dbid > 0
+    GROUP BY dbid, loginame;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## SSL/TLS Configuration
+
+### Enable HTTPS in Production
+
+Modify `Program.cs` to enable HTTPS redirection:
+
+```csharp
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+```
+
+### Configure Kestrel for HTTPS
+
+Add to `appsettings.Production.json`:
+
+```json
+{
+  "Kestrel": {
+    "Endpoints": {
+      "Http": {
+        "Url": "http://0.0.0.0:5000"
+      },
+      "Https": {
+        "Url": "https://0.0.0.0:5001",
+        "Certificate": {
+          "Path": "/path/to/certificate.pfx",
+          "Password": "certificate-password"
+        }
+      }
+    }
+  }
+}
+```
+
+<Warning>
+  Never store certificate passwords in configuration files. Use Azure Key Vault or environment variables.
+</Warning>
+
+## Monitoring and Logging
+
+### Application Logging
+
+Configure file logging for production:
+
+1. Add Serilog package:
+
+```bash
+dotnet add package Serilog.AspNetCore
+dotnet add package Serilog.Sinks.File
+```
+
+2. Configure in `Program.cs`:
+
+```csharp
+using Serilog;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.File("logs/donasf-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+```
+
+### Health Checks
+
+Monitor application health:
+
+```bash
+curl http://localhost:5000/health
+```
+
+### Performance Monitoring
+
+- Use Application Insights for Azure deployments
+- Monitor CPU, memory, and disk usage
+- Track API response times
+- Monitor database connection pool
+- Set up alerts for errors and slow responses
+
+## Deployment Verification
+
+<Steps>
+  <Step title="Test API Endpoints">
+    Verify the API is responding:
+
+    ```bash
+    curl http://your-domain/health
+    curl http://your-domain/swagger
+    ```
+  </Step>
+
+  <Step title="Test Database Connection">
+    Verify database connectivity by calling an endpoint that queries the database.
+  </Step>
+
+  <Step title="Test Authentication">
+    Verify JWT token generation and validation:
+
+    ```bash
+    curl -X POST http://your-domain/api/auth/login \
+      -H "Content-Type: application/json" \
+      -d '{"username":"test","password":"test"}'
+    ```
+  </Step>
+
+  <Step title="Monitor Logs">
+    Check application logs for errors:
+
+    ```bash
+    # Linux systemd
+    sudo journalctl -u donasf-api -f
+
+    # Docker
+    docker logs -f donasf-api
+
+    # Windows Event Viewer
+    # Check Application logs
+    ```
+  </Step>
+
+  <Step title="Load Testing">
+    Perform load testing to ensure the application can handle expected traffic:
+
+    ```bash
+    # Using Apache Bench
+    ab -n 1000 -c 10 http://your-domain/api/endpoint
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Application Won't Start" icon="circle-xmark">
+    **Check:**
+    - Conf.txt exists and has correct format
+    - Database server is accessible
+    - .NET runtime is installed (for framework-dependent)
+    - Port is not already in use
+    - Sufficient permissions on application directory
+
+    **View logs:**
+    ```bash
+    # Linux
+    sudo journalctl -u donasf-api -n 100
+
+    # Docker
+    docker logs donasf-api
+    ```
+  </Accordion>
+
+  <Accordion title="Database Connection Fails" icon="database">
+    **Verify:**
+    - SQL Server is running and accessible
+    - Firewall allows connection on port 1433
+    - Credentials in Conf.txt are correct
+    - TrustServerCertificate setting is configured
+
+    **Test connection:**
+    ```bash
+    sqlcmd -S server -U user -P password -d database
+    ```
+  </Accordion>
+
+  <Accordion title="JWT Authentication Errors" icon="key">
+    **Common issues:**
+    - JWT Key is less than 32 characters
+    - Token has expired (check Expires setting)
+    - Clock skew between client and server
+
+    **Verify configuration:**
+    ```bash
+    echo $Jwt__Key | wc -c  # Should be >= 32
+    ```
+  </Accordion>
+
+  <Accordion title="Performance Issues" icon="gauge-high">
+    **Check:**
+    - Database query performance
+    - Connection pool exhaustion
+    - Memory leaks
+    - Disk I/O bottlenecks
+
+    **Monitor resources:**
+    ```bash
+    # Linux
+    htop
+    iotop
+
+    # Check application memory
+    ps aux | grep ServiciosConsolaCentralizada
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Security Hardening
+
+<CardGroup cols={2}>
+  <Card title="Remove Development Features" icon="shield">
+    - Disable Swagger UI in production
+    - Remove development exception pages
+    - Disable detailed error messages
+    - Remove test accounts
+  </Card>
+
+  <Card title="Secure Configuration" icon="lock">
+    - Use environment variables for secrets
+    - Rotate JWT keys regularly
+    - Implement rate limiting
+    - Enable CORS restrictions
+  </Card>
+
+  <Card title="Network Security" icon="network-wired">
+    - Use HTTPS only
+    - Configure firewall rules
+    - Restrict database access
+    - Use VPN for administrative access
+  </Card>
+
+  <Card title="Monitoring & Auditing" icon="chart-line">
+    - Enable security logs
+    - Monitor failed login attempts
+    - Track API usage patterns
+    - Set up security alerts
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Setup Guide" icon="wrench" href="/guides/setup">
+    Return to development setup
+  </Card>
+  <Card title="Configuration" icon="gear" href="/guides/configuration">
+    Review configuration options
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/authentication/jwt">
+    Explore API endpoints
+  </Card>
+  <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+    Learn about the system architecture
+  </Card>
+</CardGroup>
