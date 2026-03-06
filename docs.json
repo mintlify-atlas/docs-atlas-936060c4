@@ -50,6 +50,10 @@
             "pages": ["api/authentication/jwt"]
           },
           {
+            "group": "Clients",
+            "pages": ["api/clients/register", "api/clients/view"]
+          },
+          {
             "group": "Donations",
             "pages": ["api/donations/create", "api/donations/view"]
           },
@@ -79,7 +83,11 @@
           },
           {
             "group": "States",
-            "pages": ["api/states/list"]
+            "pages": ["api/states/create", "api/states/list"]
+          },
+          {
+            "group": "Delivery States",
+            "pages": ["api/delivery-states/create", "api/delivery-states/list"]
           },
           {
             "group": "Editions",

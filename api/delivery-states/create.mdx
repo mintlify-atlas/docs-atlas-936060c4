@@ -1,0 +1,66 @@
+---
+title: 'Create Delivery State'
+description: 'Create a new delivery state for cash delivery tracking'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /EstadoEntrega/CrearEstadoEntrega
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="descripcionentrega" type="string" required>
+  Description of the delivery state (e.g., "En Tránsito", "Entregado", "Fallido")
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.example.com/EstadoEntrega/CrearEstadoEntrega \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "descripcionentrega": "En Tránsito"
+  }'
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  Message indicating the delivery state was created successfully
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Estado de entrega creado exitosamente"
+```
+
+```json 400 - Bad Request
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Not Created
+{
+  "error": "El estado de entrega no fue generado"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Delivery state created successfully
+- `400 Bad Request` - Invalid request data or creation error
+
+## Source Reference
+
+Controller: `EstadoEntregaController.cs:13-27`

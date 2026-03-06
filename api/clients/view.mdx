@@ -1,0 +1,66 @@
+---
+title: 'View Client'
+description: 'Retrieve client information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Cliente/VerCli
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="Identificador" type="string" required>
+  The client's unique identifier (email or ID)
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.example.com/Cliente/VerCli \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Identificador": "juan.perez@example.com"
+  }'
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="resultados" type="string">
+  Client information or error message
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Cliente encontrado: Juan Pérez"
+```
+
+```json 400 - Bad Request
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - No Data
+{
+  "error": "No se Genero el Codigo"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Client found and returned successfully
+- `400 Bad Request` - Invalid request or client not found
+- `404 Not Found` - Client does not exist
+
+## Source Reference
+
+Controller: `ClienteController.cs:354-383`

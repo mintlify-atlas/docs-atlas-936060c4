@@ -1,0 +1,91 @@
+---
+title: 'View Delivery State'
+description: 'Retrieve delivery state information by identifier'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+GET /EstadoEntrega/VerEstadoEntrega?identificador={identificador}
+```
+</CodeGroup>
+
+## Query Parameters
+
+<ParamField query="identificador" type="string" required>
+  The unique identifier of the delivery state to retrieve
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.example.com/EstadoEntrega/VerEstadoEntrega?identificador=1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="Resultado" type="boolean">
+  Indicates whether the delivery state was found
+</ResponseField>
+
+<ResponseField name="Mensaje" type="string">
+  A message describing the result of the operation
+</ResponseField>
+
+<ResponseField name="idestadoentrega" type="integer">
+  The ID of the delivery state
+</ResponseField>
+
+<ResponseField name="descripcionentrega" type="string">
+  The description of the delivery state
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+{
+  "Resultado": true,
+  "Mensaje": "Estado de entrega encontrado",
+  "idestadoentrega": 1,
+  "descripcionentrega": "En Tránsito"
+}
+```
+
+```json 404 - Not Found
+{
+  "mensaje": "Estado de entrega no encontrado"
+}
+```
+
+```json 400 - Bad Request
+{
+  "error": "Proporcione datos del estado de entrega"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Delivery state found and returned successfully
+- `400 Bad Request` - Invalid request or missing identifier
+- `404 Not Found` - Delivery state not found
+
+## Source Reference
+
+Controller: `EstadoEntregaController.cs:31-81`
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Create Delivery State" icon="plus" href="/api/delivery-states/create">
+    Create a new delivery state
+  </Card>
+  <Card title="Cash Delivery" icon="money-bill" href="/api/cash-delivery/create">
+    Track cash delivery with states
+  </Card>
+</CardGroup>

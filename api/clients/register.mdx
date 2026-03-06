@@ -1,0 +1,132 @@
+---
+title: 'Register Client'
+description: 'Create a new client account in the system'
+---
+
+## Endpoint
+
+<CodeGroup>
+```http Request
+POST /Cliente/InsCliente
+```
+</CodeGroup>
+
+## Request Body
+
+<ParamField body="Password" type="string" required>
+  Client's password for authentication
+</ParamField>
+
+<ParamField body="Nombre" type="string" required>
+  Client's full name
+</ParamField>
+
+<ParamField body="CTelefono" type="string" required>
+  Country/area telephone code
+</ParamField>
+
+<ParamField body="Telefono" type="string" required>
+  Client's telephone number
+</ParamField>
+
+<ParamField body="CorreoElectronico" type="string" required>
+  Client's email address
+</ParamField>
+
+## Request Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.example.com/Cliente/InsCliente \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Password": "securePassword123",
+    "Nombre": "Juan Pérez",
+    "CTelefono": "+52",
+    "Telefono": "5551234567",
+    "CorreoElectronico": "juan.perez@example.com"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.example.com/Cliente/InsCliente', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    Password: 'securePassword123',
+    Nombre: 'Juan Pérez',
+    CTelefono: '+52',
+    Telefono: '5551234567',
+    CorreoElectronico: 'juan.perez@example.com'
+  })
+});
+const data = await response.json();
+```
+
+```csharp C#
+var client = new HttpClient();
+var content = new StringContent(
+  JsonSerializer.Serialize(new {
+    Password = "securePassword123",
+    Nombre = "Juan Pérez",
+    CTelefono = "+52",
+    Telefono = "5551234567",
+    CorreoElectronico = "juan.perez@example.com"
+  }),
+  Encoding.UTF8,
+  "application/json"
+);
+var response = await client.PostAsync(
+  "https://api.example.com/Cliente/InsCliente",
+  content
+);
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="result" type="string">
+  A message indicating the result of the registration operation
+</ResponseField>
+
+## Response Examples
+
+<CodeGroup>
+```json 200 - Success
+"Cliente registrado exitosamente"
+```
+
+```json 400 - Bad Request (Error)
+{
+  "error": "Error: [error message]"
+}
+```
+
+```json 400 - Bad Request (No Code Generated)
+{
+  "error": "No se Genero el Codigo"
+}
+```
+</CodeGroup>
+
+## Status Codes
+
+- `200 OK` - Client registered successfully
+- `400 Bad Request` - Invalid request data or registration error
+
+## Source Reference
+
+Controller: `ClienteController.cs:51-65`
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Login" icon="right-to-bracket" href="/api/authentication/jwt">
+    Authenticate and obtain JWT token
+  </Card>
+  <Card title="View Client" icon="user" href="/api/clients/view">
+    Retrieve client information
+  </Card>
+</CardGroup>
